@@ -13,8 +13,8 @@ A customized KOReader setup for Kindle: open straight into the WeRead bookshelf,
 - **Direct reading**: tapping a cached/downloaded book opens the reader instead of the detail page.
 - **Top status bar**: auto refresh, clock, page number, total pages, battery percentage, and Wi-Fi state.
 - **AI context bridge**: sends book, chapter, page, progress, and current-page text to the iPhone over local HTTP.
-- **LAN discovery**: broadcasts on UDP `8791` to find the phone when switching between hotspot and home Wi-Fi.
-- The phone advertises `_reading-companion._tcp` with Bonjour/mDNS; Kindle keeps the UDP fallback because `.local` mDNS is not reliable on all Kindles.
+- **Hotspot and shared Wi-Fi**: on the iPhone hotspot it posts straight to the phone at `172.20.10.1`; on any other Wi-Fi it uses the address that last worked on that network and, if there is none or it fails, asks the phone once with a UDP `8791` broadcast. Addresses on another network are never tried.
+- **Sync when the phone app returns**: once the app is in the foreground and its server is ready, it sends a wake packet on UDP `8792`; the Kindle then sends the current page at once.
 - **Default Alt Status Bar** for new books, with title/author hidden to leave room for page info.
 - **Auto sleep preserved**: releases stale WeRead standby guards so Kindle can still suspend normally.
 
@@ -87,8 +87,7 @@ return {
 }
 ```
 
-- `url`: fallback address shown on the iPhone app; LAN discovery normally updates it automatically.
-- `discovery_broadcast`: optional subnet broadcast (for example `192.168.1.255`) if the router drops `255.255.255.255`.
+- `url`: the phone's address on home Wi-Fi (shown in the app); not used on the hotspot, where the plugin always posts to `172.20.10.1`; a changed home address is found again automatically.
 - `token`: must match the token in the app settings.
 - `max_chars`: maximum current-page text per request.
 
